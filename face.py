@@ -7,6 +7,7 @@ Commands are UDP text to 127.0.0.1:7700:
   level <0..1>        mouth opening from live speech loudness (overrides talk's own motion)
   say <text>          show words
   diag                live diagnostics
+  light               whole screen white, as a lamp for the camera
 """
 import fcntl, math, os, random, signal, socket, sys, time
 import cv2
@@ -104,7 +105,7 @@ def main():
                 try:
                     if cmd == 'talk': state, until = 'talk', t + min(float(a or 3), 120)
                     elif cmd == 'level': level, level_t = min(max(float(a), 0), 1), t
-                    elif cmd in SHAPE or cmd in ('say', 'diag', 'left', 'right', 'off'):
+                    elif cmd in SHAPE or cmd in ('say', 'diag', 'light', 'left', 'right', 'off'):
                         state, arg = cmd, a.encode('ascii', 'replace').decode()
                         if cmd in SHAPE: rest = cmd
                 except ValueError: pass
@@ -115,6 +116,7 @@ def main():
         img = np.full((H, W, 3), BG, np.uint8)
         if state == 'say' and not live: words(img, arg)
         elif state == 'diag' and not live: diag(img)
+        elif state == 'light' and not live: img[:] = 255
         elif state in ('left', 'right') and not live:
             d = -1 if state == 'left' else 1
             for i in range(3):
