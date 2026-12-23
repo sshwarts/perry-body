@@ -1,0 +1,27 @@
+#!/bin/bash
+# Guided face capture for someone who has said yes.  facecap <name>
+# Prompts on the face screen; pictures stay on this machine in ~/faces/<name> (left eye only).
+n=${1:?name}; D=/dev/video0; dir=$HOME/faces/$n; raw=$(mktemp -d); mkdir -p "$dir"; chmod 700 "$HOME/faces" "$dir"
+f(){ echo -n "$1" > /dev/udp/127.0.0.1/7700; }
+trap 'f smile; rm -rf "$raw"' EXIT
+f "say Get ready"; sleep 12
+steps=("Look at me" "Turn left" "Turn right" "Chin up" "Chin down" "Smile!" "Glasses off" "Look at me" "Turn left" "Turn right" "Lean back")
+( sleep 1; for s in "${steps[@]}"; do f "say $s"; [ "$s" = "Glasses off" ] && sleep 6 || sleep 4; done ) &
+v4l2-ctl -d $D --set-fmt-video=width=3840,height=1080,pixelformat=MJPG --set-parm=5 --stream-mmap \
+  --stream-skip=5 --stream-count=235 --stream-to="$raw/v.mjpg" >/dev/null 2>&1
+f "say Got it!"
+python3 - "$raw/v.mjpg" "$dir" <<'P'
+import sys,cv2
+b=open(sys.argv[1],'rb').read(); i=n=0
+import numpy as np
+while True:
+    s=b.find(b'\xff\xd8\xff',i)
+    if s<0: break
+    e=b.find(b'\xff\xd8\xff',s+3); e=len(b) if e<0 else e
+    im=cv2.imdecode(np.frombuffer(b[s:e],np.uint8),1); i=e
+    if im is None: continue
+    if n%2==0: cv2.imwrite(f"{sys.argv[2]}/{n:03d}.jpg",im[:,:im.shape[1]//2],[1,95])
+    n+=1
+print("frames",n)
+P
+sleep 2; ls "$dir" | wc -l

@@ -1,0 +1,13 @@
+[Unit]
+Description=Perry's face on the HDMI screen
+After=multi-user.target
+Conflicts=getty@tty1.service
+
+[Service]
+ExecStart=/usr/bin/python3 -I /opt/perry/face.py
+Restart=on-failure
+RestartSec=3
+Nice=5
+
+[Install]
+WantedBy=multi-user.target

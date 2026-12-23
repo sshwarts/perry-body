@@ -1,0 +1,20 @@
+#!/bin/bash
+# Take a stereo picture and tell the person in front of the camera what's happening.
+#   look [out.jpg]        "Looking..." -> picture -> "Got it!" -> back to a smile
+#   look --pose [out.jpg] adds a 3-2-1 countdown first
+face(){ echo -n "$1" > /dev/udp/127.0.0.1/7700; }
+pose=; [ "$1" = --pose ] && { pose=1; shift; }
+out=${1:-$HOME/look.jpg}; tmp=$(mktemp --suffix=.jpg)
+trap 'rm -f "$tmp"' EXIT
+if [ -n "$pose" ]; then for n in 3 2 1; do face "say $n"; sleep 1; done; fi
+face "say Looking..."
+# first frames are dark while exposure settles, so skip one second's worth
+timeout 8 v4l2-ctl -d /dev/video0 --set-fmt-video=width=3840,height=1080,pixelformat=MJPG \
+  --set-parm=30 --stream-mmap --stream-skip=30 --stream-count=1 --stream-to="$tmp" >/dev/null 2>&1
+if [ -s "$tmp" ]; then
+  cp "$tmp" "$out"; face "say Got it!"; rc=0
+else
+  face "say I can't see"; rc=1
+fi
+(sleep 2.5; face smile) >/dev/null 2>&1 &
+exit $rc

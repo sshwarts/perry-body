@@ -1,0 +1,22 @@
+#!/bin/bash
+# Pictures out of the window: every 10 min overnight, every 2 min around dawn, stops at the end time.
+#   nightwatch <dawn-start HH:MM> <end HH:MM>   (tomorrow's clock)
+# Each round saves an auto-exposure shot (a-) and a long manual one (m-). The screen goes dark
+# for the shot so its glow doesn't reflect in the glass. Camera settings are always put back.
+D=/dev/video0; dir=$HOME/night; mkdir -p "$dir"
+face(){ echo -n "$1" > /dev/udp/127.0.0.1/7700; }
+ctl(){ v4l2-ctl -d $D --set-ctrl="$1" >/dev/null 2>&1; }
+restore(){ ctl gain=110; ctl exposure_time_absolute=156; ctl auto_exposure=3; face smile; }
+trap restore EXIT; trap 'exit 0' TERM INT
+shot(){ t=$(mktemp); timeout 30 v4l2-ctl -d $D --set-fmt-video=width=3840,height=1080,pixelformat=MJPG \
+  --set-parm="$2" --stream-mmap --stream-skip="$3" --stream-count=1 --stream-to="$t" >/dev/null 2>&1
+  if [ -s "$t" ]; then mv "$t" "$1"; else rm -f "$t"; echo "$(date +%T) failed: $1"; fi; }
+dawn=$(date -d "tomorrow $1" +%s); end=$(date -d "tomorrow $2" +%s)
+ctl power_line_frequency=2     # 60 Hz mains
+while now=$(date +%s); [ "$now" -lt "$end" ]; do
+  s=$(date +%m%d-%H%M%S); face off; sleep .4
+  ctl auto_exposure=3; shot "$dir/a-$s.jpg" 30 30
+  ctl auto_exposure=1; ctl gain=255; ctl exposure_time_absolute=5000; shot "$dir/m-$s.jpg" 30 10
+  restore
+  if [ "$now" -ge "$dawn" ]; then sleep 110; else n=$((dawn-now)); sleep $(( n<590 ? n : 590 )); fi
+done
