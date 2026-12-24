@@ -1,5 +1,5 @@
 """Nav2 driving a pretend Double. ros2 launch sim.launch.py maps:=<dir from makemap.py>"""
-import os, tempfile, yaml
+import os, yaml
 from ament_index_python.packages import get_package_share_directory as share
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction
@@ -9,15 +9,15 @@ from launch_ros.actions import Node
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-def merge(a, b):
+def merge(a, b):            # a block that names a plugin replaces the stock one outright
     for k, v in b.items():
-        a[k] = merge(a[k], v) if isinstance(v, dict) and isinstance(a.get(k), dict) else v
+        a[k] = merge(a[k], v) if isinstance(v, dict) and isinstance(a.get(k), dict) and 'plugin' not in v else v
     return a
 
 def setup(ctx):
     maps = os.path.abspath(LaunchConfiguration('maps').perform(ctx))
     stock = yaml.safe_load(open(os.path.join(share('nav2_bringup'), 'params', 'nav2_params.yaml')))
-    f = tempfile.NamedTemporaryFile('w', suffix='.yaml', prefix='perry-sim-', delete=False)
+    f = open(os.path.join(maps, 'params.yaml'), 'w')
     yaml.safe_dump(merge(stock, yaml.safe_load(open(os.path.join(HERE, 'double.yaml')))), f); f.close()
     tf = lambda name, z, a, b: Node(package='tf2_ros', executable='static_transform_publisher', name=name,
                                     arguments=['--z', str(z), '--frame-id', a, '--child-frame-id', b])
