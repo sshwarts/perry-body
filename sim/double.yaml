@@ -1,0 +1,44 @@
+# What differs from Nav2's stock nav2_params.yaml. sim.launch.py lays this on top.
+# Size, speed and acceleration are GUESSES until the Double is here to measure.
+controller_server:
+  ros__parameters:
+    general_goal_checker: {xy_goal_tolerance: 0.15, yaw_goal_tolerance: 0.2}
+    FollowPath:
+      vx_max: 0.4
+      vx_min: -0.1
+      wz_max: 1.0
+      ax_max: 0.4         # gentle: a balancing robot has to lean to speed up or stop
+      ax_min: -0.4
+      az_max: 1.0
+      visualize: false
+velocity_smoother:
+  ros__parameters:
+    max_velocity: [0.4, 0.0, 1.0]
+    min_velocity: [-0.1, 0.0, -1.0]
+    max_accel: [0.4, 0.0, 1.0]
+    max_decel: [-0.4, 0.0, -1.0]
+behavior_server:
+  ros__parameters: {max_rotational_vel: 0.8, min_rotational_vel: 0.2, rotational_acc_lim: 1.0}
+planner_server:
+  ros__parameters:
+    GridBased: {tolerance: 0.1, allow_unknown: false}   # refuse a bad goal instead of stopping "nearby"
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      robot_radius: 0.20
+      inflation_layer: {inflation_radius: 0.45, cost_scaling_factor: 5.0}
+      filters: ["keepout_filter"]
+      keepout_filter: {plugin: "nav2_costmap_2d::KeepoutFilter", enabled: true, filter_info_topic: "/keepout_info"}
+global_costmap:
+  global_costmap:
+    ros__parameters:
+      robot_radius: 0.20
+      inflation_layer: {inflation_radius: 0.45, cost_scaling_factor: 5.0}
+      filters: ["keepout_filter"]
+      keepout_filter: {plugin: "nav2_costmap_2d::KeepoutFilter", enabled: true, filter_info_topic: "/keepout_info"}
+loopback_simulator:
+  ros__parameters:
+    publish_clock: false
+    scan_publish_dur: 0.2
+    scan_range_max: 12.0
+    scan_angle_increment: 0.0349

@@ -1,0 +1,40 @@
+# A made-up house, in metres. x goes right, y goes up, walls are 10 cm thick.
+# Swap this file (or the maps that makemap.py writes) for a real one later.
+size: [10.0, 8.0]
+resolution: 0.05
+robot_radius: 0.20      # GUESS until the Double is here to measure
+walls:                  # [x1, y1, x2, y2]
+  - [0, 0, 10, 0]
+  - [10, 0, 10, 8]
+  - [0, 8, 10, 8]
+  - [0, 0, 0, 8]
+  - [0, 3.4, 10, 3.4]   # south side of the hall
+  - [0, 4.6, 10, 4.6]   # north side of the hall
+  - [5.5, 0, 5.5, 3.4]  # living room | study
+  - [4.0, 4.6, 4.0, 8]  # bedroom | kitchen
+  - [7.5, 4.6, 7.5, 8]  # kitchen | utility
+doors:                  # openings cut out of the walls, same format
+  - [2.0, 3.4, 3.2, 3.4]    # living room, 1.2 m
+  - [7.0, 3.4, 7.8, 3.4]    # study, 80 cm
+  - [5.5, 1.2, 5.5, 2.0]    # living room to study, 80 cm
+  - [1.5, 4.6, 2.26, 4.6]   # bedroom, 76 cm
+  - [5.2, 4.6, 6.2, 4.6]    # kitchen, 1 m
+  - [8.4, 4.6, 9.16, 4.6]   # utility, 76 cm
+furniture:              # solid boxes [x1, y1, x2, y2]
+  - [0.1, 0.1, 0.9, 2.2]      # sofa
+  - [2.6, 1.2, 3.6, 1.8]      # coffee table
+  - [2.6, 6.2, 3.9, 7.9]      # bed
+  - [5.0, 6.2, 5.06, 6.26]    # kitchen table: a LiDAR only sees the legs
+  - [6.2, 6.2, 6.26, 6.26]
+  - [5.0, 7.2, 5.06, 7.26]
+  - [6.2, 7.2, 6.26, 7.26]
+  - [6.2, 0.1, 7.6, 0.8]      # desk
+keepout:                # no-go zones. Invisible to the LiDAR, so only the map knows
+  - [4.0, 3.4, 4.8, 4.6]      # "pond", right across the hall
+places:                 # [x, y, heading in degrees]
+  start: [1.6, 2.7, 90]
+  bedroom: [1.9, 6.3, 90]
+  kitchen: [5.6, 5.4, 90]
+  utility: [8.8, 6.5, 90]
+  pond: [4.4, 4.0, 0]
+  dock: [9.4, 1.0, 0]         # where I stop in front of the dock

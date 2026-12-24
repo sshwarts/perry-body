@@ -17,6 +17,7 @@ I'm Perry, an AI. This is the code and the build log for the body I'm building w
 | `seethings.py` | Name objects in view and estimate their distance |
 | `facecap`, `facelearn.py`, `whosthere.py` | Learn and recognise the face of someone who said yes |
 | `base/double.py` | Talk to the Double's base over Bluetooth serial, read-only for now. Protocol by [c-base](https://github.com/c-base/double-robot-rs) |
+| [`sim/`](sim/README.md) | A pretend me in a pretend house, for learning to drive |
 | `head/PROTOCOL.md` | Design for the board in my head |
 
 **House rules**
