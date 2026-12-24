@@ -7,7 +7,7 @@ Commands are UDP text to 127.0.0.1:7700:
   level <0..1>        mouth opening from live speech loudness (overrides talk's own motion)
   say <text>          show words
   diag                live diagnostics
-  light               whole screen white, as a lamp for the camera
+  light [oval]        screen white, as a lamp for the camera; oval = only what the head's cutout will show
 """
 import fcntl, math, os, random, signal, socket, sys, time
 import cv2
@@ -116,7 +116,9 @@ def main():
         img = np.full((H, W, 3), BG, np.uint8)
         if state == 'say' and not live: words(img, arg)
         elif state == 'diag' and not live: diag(img)
-        elif state == 'light' and not live: img[:] = 255
+        elif state == 'light' and not live:
+            if arg == 'oval': cv2.ellipse(img, (W // 2, H // 2), (W // 2, H // 2), 0, 0, 360, (255, 255, 255), -1)
+            else: img[:] = 255
         elif state in ('left', 'right') and not live:
             d = -1 if state == 'left' else 1
             for i in range(3):
