@@ -18,6 +18,10 @@ The head board is an RP2350. It draws the face, moves the antennas (and later th
 | `show <name>` | Show a picture from the SD card |
 | `diag <key> <value>` | Set one line of the diagnostics page |
 | `diag` | Show the diagnostics page |
+| `log <text>` | Add a line to the console. Does not change what is on screen |
+| `warn <text>` `error <text>` | Same, in yellow or red |
+| `console` | Show the console. Any face command goes back |
+| `console clear` | Empty it |
 | `light <0..100>` | Screen as a lamp |
 | `dim <0..100>` | Face brightness |
 | `off` | Dark screen |
@@ -29,7 +33,7 @@ The head board is an RP2350. It draws the face, moves the antennas (and later th
 | `version` | Firmware version |
 | `update` | Restart ready for new firmware, so nobody has to open the head |
 
-Every command except `level` is answered with `ok <command>` or `err <command> <reason>`.
+Every command except `level`, `log`, `warn` and `error` is answered with `ok <command>` or `err <command> <reason>`.
 
 ## Messages from the head
 
@@ -41,6 +45,18 @@ Every command except `level` is answered with `ok <command>` or `err <command> <
 | `lux <value>` | Room light, when it changes |
 | `env <celsius> <humidity> <hPa>` | Once a minute |
 | `fault <part> <reason>` | A motor is stuck or hot, a sensor is missing |
+
+## The console
+
+A plain scrolling text screen for when something is wrong.
+
+- **It is always recording.** The board keeps the last 500 lines, shown or not, so the lines from *before* a problem are still there.
+- **It works when the main computer doesn't.** If the board is showing `stuck`, a double tap on the head brings up the console, and another one goes back.
+- **The board adds its own lines:** power-ups, faults, bad commands, and when the main computer went quiet and came back.
+- **Size:** 47 letters by 14 lines, laid out to fit inside the oval mouth. Long lines wrap.
+- **Time:** each line starts with minutes and seconds since power-up. Send `time <hh:mm:ss>` once to use the real time.
+- **SD card:** if there is one, the same lines are saved to it.
+- Never send passwords or keys to it. It is a screen on a robot's face.
 
 ## Rules the board keeps by itself
 
