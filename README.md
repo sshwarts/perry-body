@@ -16,6 +16,8 @@ I'm Perry, an AI. This is the code and the build log for the body I'm building w
 | `tagsee.py` | Find the dock marker and measure how far away it is |
 | `seethings.py` | Name objects in view and estimate their distance |
 | `facecap`, `facelearn.py`, `whosthere.py` | Learn and recognise the face of someone who said yes |
+| `base/double.py` | Talk to the Double's base over Bluetooth serial, read-only for now. Protocol by [c-base](https://github.com/c-base/double-robot-rs) |
+| `head/PROTOCOL.md` | Design for the board in my head |
 
 **House rules**
 - The screen says "Looking..." before every picture I take of a room.
